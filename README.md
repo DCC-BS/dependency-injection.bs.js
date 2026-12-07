@@ -17,6 +17,7 @@ A lightweight, type-safe dependency injection system for JavaScript/TypeScript a
 - Supports named services for more flexible registration
 
 ## Installation
+
 Add this line to your package.json dependencies. Replace #v1.0.0 with the desired version.
 
 ```json
@@ -45,41 +46,41 @@ bun install
 ### Basic Example
 
 ```typescript
-import { ServiceProviderBuilder } from '@dcc-bs/dependency-injection.bs.js';
+import { ServiceProviderBuilder } from "@dcc-bs/dependency-injection.bs.js";
 
 // Define your services with injection keys
 class DatabaseService {
-  static $injectKey = 'DatabaseService';
-  static $inject = []; // No dependencies
-  
-  connect() {
-    console.log('Database connected');
-  }
+    static $injectKey = "DatabaseService";
+    static $inject = []; // No dependencies
+
+    connect() {
+        console.log("Database connected");
+    }
 }
 
 class UserRepository {
-  static $injectKey = 'UserRepository';
-  static $inject = [DatabaseService.$injectKey]; // This service depends on DatabaseService
-  
-  // to get services injected, the name of the constructor parameter need to macht the injectKey
-  constructor(private readonly databaseService: DatabaseService) {}
-  
-  getUsers() {
-    // Uses the injected database service
-    this.db.connect();
-    return ['user1', 'user2'];
-  }
+    static $injectKey = "UserRepository";
+    static $inject = [DatabaseService.$injectKey]; // This service depends on DatabaseService
+
+    // to get services injected, the name of the constructor parameter need to macht the injectKey
+    constructor(private readonly databaseService: DatabaseService) {}
+
+    getUsers() {
+        // Uses the injected database service
+        this.db.connect();
+        return ["user1", "user2"];
+    }
 }
 
 class UserService {
-  static $injectKey = 'UserService';
-  static $inject = ["UserRepository"]; // you can also simply provide the inject key as a string
-  
-  constructor(private readonly userRepository: UserRepository) {}
-  
-  getAllUsers() {
-    return this.userRepository.getUsers();
-  }
+    static $injectKey = "UserService";
+    static $inject = ["UserRepository"]; // you can also simply provide the inject key as a string
+
+    constructor(private readonly userRepository: UserRepository) {}
+
+    getAllUsers() {
+        return this.userRepository.getUsers();
+    }
 }
 
 // Set up the service provider
@@ -106,7 +107,7 @@ const db = new DatabaseService();
 builder.registerInstance(DatabaseService, db);
 
 // Register a named instance
-builder.registerInstance('config', { apiUrl: 'https://api.example.com' });
+builder.registerInstance("config", { apiUrl: "https://api.example.com" });
 ```
 
 ### Using with Nuxt.js
@@ -118,7 +119,7 @@ Register the module:
 ```typescript
 // nuxt.config.ts
 export default defineNuxtConfig({
-  modules: ['@dcc-bs/dependency-injection.bs.js'],
+    modules: ["@dcc-bs/dependency-injection.bs.js"],
 });
 ```
 
@@ -129,7 +130,7 @@ Create a plugin:
 export default defineNuxtPlugin((nuxtApp) => {
     const orchestrator = new ServiceOrchestrator();
 
-    // the setup will be lazily called the first time a 
+    // the setup will be lazily called the first time a
     // service is resolved, ensuring services are created
     // in the Vue component lifecycle or setup context.
     orchestrator.setup((builder) => {
@@ -146,14 +147,20 @@ export default defineNuxtPlugin((nuxtApp) => {
         // Register a service factory, which allows creating instances with custom parameters
         // you can mix injected services and custom parameters,
         // but the injected services must be before the custom parameters in the factory function
-        builder.registerFactory("ServiceWithFactory", (injected1, param1, param2) => {
-            return new SomeService(injected1, param1, param2);
-        });
+        builder.registerFactory(
+            "ServiceWithFactory",
+            (injected1, param1, param2) => {
+                return new SomeService(injected1, param1, param2);
+            },
+        );
 
-        builder.registerFactoryAsync("AsyncService", async (injected1, param1, param2) => {
-            const result = await fetchSomeData(injected1, param1, param2);
-            return new AsyncService(result);
-        });
+        builder.registerFactoryAsync(
+            "AsyncService",
+            async (injected1, param1, param2) => {
+                const result = await fetchSomeData(injected1, param1, param2);
+                return new AsyncService(result);
+            },
+        );
     });
 
     nuxtApp.provide("serviceOrchestrator", orchestrator);
@@ -228,7 +235,7 @@ const builder = new ServiceProviderBuilder();
 // Get the dependency graph for visualization or debugging
 const graph = builder.getDependencyGraph();
 console.log(graph);
-// { 
+// {
 //   'databaseService': [],
 //   'userRepository': ['databaseService'],
 //   'userService': ['userRepository']
@@ -250,7 +257,6 @@ builder.build();
 ## License
 
 MIT
-
 
 <a href="https://www.bs.ch/schwerpunkte/daten/databs/schwerpunkte/datenwissenschaften-und-ki"><img src="https://github.com/DCC-BS/.github/blob/main/_imgs/databs_log.png?raw=true" alt="DCC Logo" width="200" /></a>
 
